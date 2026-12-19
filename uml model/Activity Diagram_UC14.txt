@@ -1,0 +1,28 @@
+@startuml
+|Third-Party System|
+start
+:Submit Multi-Race / Telemetry Query via Historical API;
+
+|RacePulse System|
+:Authenticate API Token & Validate Query Parameters;
+if (Query Valid & Within 5-Year Window?) then (Yes)
+  :Execute Multi-Race Data Retrieval (UC12);
+  if (Heavy Telemetry Payload?) then (No - Standard Query)
+    :Aggregate Lap, Standing & Weather Records;
+    :Return Structured JSON Response (< 3s);
+  else (Yes - Large Telemetry Dataset)
+    :Return Initial Batch (< 3s) & Prepare Paginated Stream;
+    while (More Telemetry Batches?) is (Yes)
+      :Stream Next Telemetry Chunk;
+    endwhile (No)
+  endif
+  |Third-Party System|
+  :Receive & Analyze Multi-Race Dataset;
+  stop
+else (No)
+  |RacePulse System|
+  :Return HTTP 400 Bad Request / Data Unavailable Error;
+  |Third-Party System|
+  stop
+endif
+@enduml

@@ -1,0 +1,30 @@
+@startuml
+|Consumer|
+start
+:Access Active Subscriptions (GUI / API);
+:Select Target Subscription;
+if (Action Type?) then (Update Filter)
+  :Modify Filter Rules (Drivers, Telemetry, Weather, Events);
+  :Submit Update Request;
+  |RacePulse System|
+  :Validate Updated Filter Parameters;
+  if (Parameters Valid?) then (Yes)
+    :Update Active Routing Filter Seamlessly;
+    :Confirm Subscription Update;
+  else (No)
+    :Retain Previous Filter & Return Validation Error;
+    |Consumer|
+    stop
+  endif
+else (Cancel Subscription)
+  |Consumer|
+  :Confirm Subscription Cancellation;
+  |RacePulse System|
+  :Deactivate Routing Rule & Terminate Stream;
+  :Confirm Cancellation;
+endif
+
+|Consumer|
+:Receive Updated Feed / Confirmation;
+stop
+@enduml

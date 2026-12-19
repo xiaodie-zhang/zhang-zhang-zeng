@@ -1,0 +1,24 @@
+@startuml
+skinparam shadowing false
+skinparam dpi 300
+
+|Racing Enthusiast|
+start
+:Open Live Race Dashboard (GUI);
+
+|RacePulse System|
+:Load Circuit Map & Leaderboard Layout;
+while (Session Active & User Connected?) is (Yes)
+  :Receive Filtered Live Data Feed (UC8);
+  if (Critical Race-Control Event?) then (Yes)
+    :Display Urgent Alert Banner (< 1s);
+  else (No)
+  endif
+  :Update Car Positions, Intervals & Lap Times (< 2s);
+  |Racing Enthusiast|
+  :Observe Map / Select Car Highlights;
+  |RacePulse System|
+endwhile (No)
+|Racing Enthusiast|
+stop
+@enduml

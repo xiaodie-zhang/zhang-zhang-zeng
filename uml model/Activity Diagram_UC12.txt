@@ -1,0 +1,37 @@
+
+@startuml
+
+|Registered Consumer|
+start
+:Access query GUI/API;
+:Enter filter criteria;
+
+if (Submit query?) then (Yes)
+  :Submit query;
+
+  |RacePulse|
+  :Validate parameters
+  and 5-year window;
+
+  if (Valid?) then (Yes)
+    :Retrieve matching records;
+
+    if (Records found?) then (Yes)
+      :Return initial batch;
+      |Registered Consumer|
+      :Inspect or parse results;
+    else (No)
+      :Return empty result;
+      :Notify consumer;
+    endif
+
+  else (No)
+    :Return validation error;
+  endif
+
+else (No)
+  :Cancel request;
+endif
+
+stop
+@enduml

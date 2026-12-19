@@ -1,0 +1,26 @@
+@startuml
+skinparam shadowing false
+skinparam dpi 300
+
+|RacePulse System|
+start
+:Receive Raw Data Batch from Ingestion (UC6);
+:Validate Schema & Timestamps;
+if (Packet Valid?) then (No)
+  :Log Malformed Data & Discard;
+  stop
+else (Yes)
+  :Normalize to Canonical Format;
+  if (Workload Peak / Storage Latency?) then (Yes)
+    :Enqueue in Backpressure Buffer\n(Prevent Silent Data Loss);
+  else (No)
+  endif
+  :Persist Record to Long-Term Storage\n(>= 5 Years Retention);
+  if (Write Successful?) then (No)
+    :Trigger Reconnection & Retry Flush;
+  else (Yes)
+  endif
+  :Forward Validated Record to Real-Time Feed (UC8);
+  stop
+endif
+@enduml

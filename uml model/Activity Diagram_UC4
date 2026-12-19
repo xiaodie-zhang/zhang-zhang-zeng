@@ -1,0 +1,26 @@
+@startuml
+skinparam shadowing false
+skinparam dpi 300
+
+|Consumer|
+start
+:Open Subscription Settings (GUI / API);
+:Select Target Racing Session;
+:Specify Data Filters\n(Drivers, Telemetry, Weather, Events);
+:Submit Subscription Configuration;
+
+|RacePulse System|
+:Validate Session & Filter Parameters;
+if (Parameters Valid?) then (No)
+  :Return Invalid Filter Error;
+  |Consumer|
+  stop
+else (Yes)
+  |RacePulse System|
+  :Save Subscription Profile;
+  :Register Active Routing Filter;
+  :Confirm Subscription Activation;
+  |Consumer|
+  stop
+endif
+@enduml

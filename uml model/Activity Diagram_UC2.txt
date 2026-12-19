@@ -1,0 +1,26 @@
+@startuml
+|Consumer|
+start
+:Initiate Access (GUI Login / API Request);
+if (Access Channel?) then (GUI)
+  :Submit Username/Email & Password;
+else (API)
+  :Attach API Key / Token in Request Header;
+endif
+
+|RacePulse System|
+:Verify Credentials & Token Validity;
+if (Credentials Valid?) then (Yes)
+  :Generate/Validate Session Token (JWT);
+  :Grant Authorized Access to Protected Resources;
+  |Consumer|
+  :Access Dashboard / Receive API Response;
+  stop
+else (No)
+  |RacePulse System|
+  :Reject Request & Log Failed Attempt;
+  :Return Auth Error / HTTP 401 Unauthorized;
+  |Consumer|
+  stop
+endif
+@enduml

@@ -1,0 +1,35 @@
+
+@startuml
+
+|OpenF1|
+start
+:Emit race-control event;
+
+|RacePulse|
+:Ingest and classify event;
+
+if (Valid and critical?) then (Yes)
+  :Prioritize alert;
+  :Filter subscriptions;
+
+  if (Subscribers found?) then (Yes)
+    :Push urgent alert;
+
+    |Registered Consumer|
+    if (Client connected?) then (Yes)
+      :Receive and display alert;
+    else (No)
+      |RacePulse|
+      :Isolate affected session;
+    endif
+
+  else (No)
+    :Persist event only;
+  endif
+
+else (No)
+  :Discard or route via UC8;
+endif
+
+stop
+@enduml

@@ -1,0 +1,24 @@
+@startuml
+|Third-Party System|
+start
+:Connect to Telemetry Stream / Polling API (with API Token);
+
+|RacePulse System|
+:Verify API Token & Active Telemetry Subscription;
+if (Authorized & Subscription Active?) then (Yes)
+  while (Session Active & Stream Open?) is (Yes)
+    :Receive Filtered Telemetry & Pit-Stop Packets (UC8);
+    :Serialize to JSON Payload (Speed, Throttle, Brake, Gear, RPM);
+    :Stream Telemetry Packet via API (< 2s);
+    |Third-Party System|
+    :Parse & Process Live Telemetry Stream;
+    |RacePulse System|
+  endwhile (No)
+  :Close Stream Cleanly;
+  stop
+else (No)
+  :Return HTTP 401/403 Error;
+  |Third-Party System|
+  stop
+endif
+@enduml

@@ -1,0 +1,66 @@
+@startuml
+left to right direction
+skinparam packageStyle rectangle
+skinparam shadowing false
+skinparam actorStyle awesome
+skinparam dpi 300
+
+actor "Consumer\n(Abstract)" as Consumer
+actor "Racing Enthusiast\n(GUI User)" as Enthusiast
+actor "Third-Party System\n(API Consumer)" as DevSystem
+actor "OpenF1\n(External Data Provider)" as OpenF1
+
+package "RacePulse Platform" {
+  ' --- Account & Subscription Management (UC1 - UC5) ---
+  usecase "UC1: Consumer Registration" as UC1
+  usecase "UC2: Consumer Authentication" as UC2
+  usecase "UC3: Profile & Account Deletion" as UC3
+  usecase "UC4: Configure Data Subscription" as UC4
+  usecase "UC5: Update / Cancel Subscription" as UC5
+
+  ' --- Data Ingestion & Persistence (UC6 - UC7) ---
+  usecase "UC6: Ingest Live Session Data" as UC6
+  usecase "UC7: Persist F1 Session Data" as UC7
+
+  ' --- Real-Time Distribution (UC8 - UC11) ---
+  usecase "UC8: Receive Real-Time Race Feed" as UC8
+  usecase "UC9: Receive Urgent\nRace-Control Alerts" as UC9
+  usecase "UC10: View Live Interactive\nRace Map" as UC10
+  usecase "UC11: Consume Live\nTelemetry Stream" as UC11
+
+  ' --- Historical Replay & Analytics (UC12 - UC14) ---
+  usecase "UC12: Query Historical Race Data" as UC12
+  usecase "UC13: Replay Past\nRace Session" as UC13
+  usecase "UC14: Extract Multi-Race &\nTelemetry Analytics" as UC14
+
+  ' --- Relationships ---
+  UC6 .down.> UC7 : <<include>>
+
+  UC8 <.down. UC9 : <<extend>>\n[Critical Event]
+  UC8 <|-down- UC10
+  UC8 <|-down- UC11
+
+  UC12 <|-down- UC13
+  UC12 <|-down- UC14
+}
+
+' --- Actor Generalization & Associations ---
+Enthusiast -|> Consumer
+DevSystem -|> Consumer
+
+Consumer --> UC1
+Consumer --> UC2
+Consumer --> UC3
+Consumer --> UC4
+Consumer --> UC5
+Consumer --> UC8
+Consumer --> UC12
+
+Enthusiast --> UC10
+Enthusiast --> UC13
+
+DevSystem --> UC11
+DevSystem --> UC14
+
+OpenF1 --> UC6
+@enduml

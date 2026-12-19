@@ -1,0 +1,26 @@
+@startuml
+skinparam shadowing false
+skinparam dpi 300
+
+|Racing Enthusiast|
+start
+:Select Past Race Session for Replay;
+
+|RacePulse System|
+:Query Persisted Historical Session Data (UC12);
+if (Session Data Available?) then (No)
+  :Display Data Unavailable Error;
+  |Racing Enthusiast|
+  stop
+else (Yes)
+  :Return Initial Data (< 3s) & Render Replay UI;
+  while (User Remains in Replay View?) is (Yes)
+    |Racing Enthusiast|
+    :Interact with Timeline Controls\n(Play, Pause, Seek Lap/Timestamp, Speed);
+    |RacePulse System|
+    :Synchronize Car Positions, Intervals & Events;
+  endwhile (No)
+  |Racing Enthusiast|
+  stop
+endif
+@endumlP

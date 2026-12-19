@@ -1,0 +1,48 @@
+
+@startuml
+
+title Racing Data Stream Lifecycle
+
+skinparam monochrome true
+skinparam shadowing false
+skinparam backgroundColor white
+skinparam defaultFontName Arial
+skinparam nodesep 45
+skinparam ranksep 50
+
+state Waiting
+state Streaming
+state Buffering
+state Reconnecting
+state Finalizing
+state Completed
+
+[*] --> Waiting
+
+Waiting --> Streaming : Connection established
+
+Waiting --> Reconnecting : Connection failed
+
+Streaming --> Streaming : Process, store\nand distribute data
+
+Streaming --> Buffering : Temporary overload
+
+Buffering --> Streaming : Capacity restored
+
+Streaming --> Reconnecting : Connection lost
+
+Buffering --> Reconnecting : Connection lost
+
+Reconnecting --> Streaming : Connection restored
+
+Streaming --> Finalizing : Acquisition ends
+
+Buffering --> Finalizing : Acquisition ends
+
+Reconnecting --> Finalizing : Stop acquisition
+
+Finalizing --> Completed : Pending data persisted
+
+Completed --> [*]
+
+@enduml

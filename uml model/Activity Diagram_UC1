@@ -1,0 +1,28 @@
+@startuml
+skinparam shadowing false
+skinparam dpi 300
+
+|Consumer|
+startd
+:Navigate to Registration Page;
+:Select Role (Enthusiast / Developer);
+:Submit Registration Form\n(Username, Email, Password, App Info);
+
+|RacePulse System|
+:Validate Input Format & Uniqueness;
+if (Email/Username Unique & Valid?) then (No)
+  :Display Validation Error Message;
+  |Consumer|
+  stop
+else (Yes)
+  |RacePulse System|
+  :Create Consumer Account;
+  if (Role == Developer?) then (Yes)
+    :Generate API Credentials (API Key);
+  else (No)
+  endif
+  :Redirect to Dashboard / Console;
+  |Consumer|
+  stop
+endif
+@enduml

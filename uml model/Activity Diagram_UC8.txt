@@ -1,0 +1,25 @@
+@startuml
+|RacePulse System|
+start
+:Receive Normalized Live Packet from Persistence (UC7);
+if (Critical Race-Control Event?) then (Yes)
+  :Trigger Urgent Alert Priority Path (UC9 < 1s);
+else (No)
+endif
+:Match Packet Against Active Subscription Filters;
+if (Matching Subscribers Exist?) then (Yes)
+  if (System Under Burst Load?) then (Yes)
+    :Buffer & Order Packets in Queue (No Silent Loss);
+  else (No)
+  endif
+  :Filter Out Unsubscribed Fields;
+  :Push Filtered Data Stream (< 2s for >= 95% packets);
+  |Consumer|
+  :Receive Real-Time Race Update (GUI / API);
+  stop
+else (No)
+  |RacePulse System|
+  :Skip Distribution for Unmatched Packet;
+  stop
+endif
+@enduml

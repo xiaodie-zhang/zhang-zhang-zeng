@@ -1,0 +1,31 @@
+
+@startuml
+
+title Data Subscription Lifecycle
+
+skinparam monochrome true
+skinparam shadowing false
+skinparam backgroundColor white
+skinparam defaultFontName Arial
+skinparam nodesep 45
+skinparam ranksep 50
+
+state Active
+state Inactive
+state Cancelled
+
+[*] --> Active : Create subscription
+
+Active --> Active : Modify filtering rules
+
+Active --> Inactive : Deactivate
+
+Inactive --> Active : Reactivate
+
+Active --> Cancelled : Cancel subscription
+
+Inactive --> Cancelled : Cancel subscription
+
+Cancelled --> [*]
+
+@enduml

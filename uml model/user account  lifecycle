@@ -1,0 +1,34 @@
+
+@startuml
+
+title User Account Lifecycle
+
+skinparam monochrome true
+skinparam shadowing false
+skinparam backgroundColor white
+skinparam defaultFontName Arial
+skinparam nodesep 45
+skinparam ranksep 50
+
+state Guest
+state Registered
+state Active
+state Deleted
+
+[*] --> Guest
+
+Guest --> Registered : Create account
+
+Registered --> Active : Log in
+
+Active --> Registered : Log out
+
+Active --> Active : Modify profile
+
+Active --> Active : Obtain API credentials\n[Third-party developer]
+
+Active --> Deleted : Delete account
+
+Deleted --> Guest : Return as guest
+
+@enduml

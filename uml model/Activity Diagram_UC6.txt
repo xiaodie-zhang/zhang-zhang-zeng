@@ -1,0 +1,38 @@
+
+@startuml
+
+|Session Scheduler|
+start
+:Trigger session start;
+
+|RacePulse|
+:Connect and authenticate;
+
+if (Connected?) then (Yes)
+else (No)
+  :Log error and retry
+  with exponential backoff;
+endif
+
+|OpenF1|
+:Stream live data packets;
+
+|RacePulse|
+while (Session active?) is (Yes)
+  :Receive and timestamp packet;
+
+  if (OpenF1 reachable?) then (Yes)
+    if (Schema valid?) then (Yes)
+      :Ingest data;
+    else (No)
+      :Log and discard packet;
+    endif
+  else (No)
+    :Log outage;
+    :Notify subscribers;
+    :Reconnect to OpenF1;
+  endif
+endwhile (No)
+
+stop
+@enduml

@@ -1,0 +1,42 @@
+
+@startuml
+
+|Registered Consumer|
+start
+:Open profile management;
+
+if (Update or Delete?) then (Update)
+  :Submit profile settings;
+  |RacePulse|
+  :Validate profile fields;
+
+  if (Valid?) then (Yes)
+    :Save profile;
+  else (No)
+    :Display error;
+    stop
+  endif
+
+else (Delete)
+  :Submit deletion credentials;
+  |RacePulse|
+  :Verify credentials;
+
+  if (Valid?) then (Yes)
+    :Revoke subscriptions;
+    :Delete personal data;
+  else (No)
+    :Display error;
+    stop
+  endif
+endif
+
+if (Storage successful?) then (Yes)
+  :Confirm operation;
+else (No)
+  :Rollback transaction;
+  :Notify consumer;
+endif
+
+stop
+@enduml
