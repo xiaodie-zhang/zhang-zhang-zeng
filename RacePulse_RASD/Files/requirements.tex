@@ -1,0 +1,1419 @@
+\subsection{External Interface Requirements}\label{external-interface-requirements}
+
+RacePulse interacts with human users, third-party applications and external racing data providers through interfaces enabling live and historical access, subscription configuration and analysis.
+
+\subsubsection{User Interfaces}\label{user-interfaces}
+
+RacePulse provides guest browsing pages, an enthusiast GUI and a developer portal. Interfaces should be intuitive, consistent and accessible through modern web browsers.
+
+The guest interface shall allow users to:
+
+\begin{itemize}
+\item
+  Access the homepage.
+\item
+  Browse public session, driver and team information.
+\item
+  View basic race results and session information.
+\item
+  Register or log in.
+\end{itemize}
+
+\begin{figure}[H]
+\centering
+\includegraphics{figures/Guest interface}
+\caption{Guest interface}
+\end{figure}
+
+\textbf{Racing enthusiast GUI}
+
+The GUI shall allow enthusiasts to:
+
+\begin{itemize}
+\item
+  Register, log in and log out.
+\item
+  Configure and manage subscriptions according to personal interests.
+\item
+  Select sessions, drivers and racing data categories.
+\item
+  View live positions, lap times, standings and gaps through an interactive circuit map.
+\item
+  Access historical racing information and analyze data.
+\item
+  Replay historical races through interactive timeline controls.
+\item
+  Receive relevant race-control events and notifications according to subscriptions.
+\end{itemize}
+
+The interface shall provide appropriate feedback when information is unavailable, input is invalid or communication is interrupted.
+
+\begin{figure}[H]
+\centering
+\includegraphics{figures/Login interface.png}
+\caption{Login interface}
+\end{figure}
+
+\begin{figure}[H]
+\centering
+\includegraphics{figures/History analysis.png}
+\caption{History analysis interface}
+\end{figure}
+
+\begin{figure}[H]
+\centering
+\includegraphics{figures/profile.png}
+\caption{profile interface}
+\end{figure}
+
+\textbf{Developer Portal}
+
+The developer portal shall allow developers to:
+
+\begin{itemize}
+\item
+  Register, log in and manage accounts.
+\item
+  Browse public sessions, drivers, teams and race results.
+\item
+  Obtain and manage API credentials.
+\item
+  Configure and manage subscriptions by session, driver and data category.
+\item
+  Consult API documentation, including endpoints, parameters, response formats and authentication.
+\end{itemize}
+
+\begin{figure}[H]
+\centering
+\includegraphics{figures/image9.png}
+\caption{Developer API management interface}
+\end{figure}
+
+\subsubsection{Hardware Interfaces}\label{hardware-interfaces}
+
+RacePulse uses a web/mobile client-server architecture for data acquisition and distribution rather than local sensor-based road monitoring. No dedicated hardware, phone GPS, accelerometer or gyroscope is required.
+
+\begin{itemize}
+\item
+  GUI devices: Enthusiasts use computers, laptops, tablets or smartphones to display interactive maps, telemetry charts and replay timelines, and receive urgent visual or audio alerts.
+\item
+  Server and API client devices: Backend services, storage and third-party systems run on standard computing devices with stable networking and structured data processing capabilities.
+\item
+  Hardware extension boundary: No specialized hardware or wearables are required; standard display and computing devices are supported.
+\end{itemize}
+
+\subsubsection{Software Interfaces}\label{software-interfaces}
+
+RacePulse connects external sources and clients through structured software interfaces for acquisition, storage, queries and live distribution.
+
+\begin{itemize}
+\item
+  OpenF1 ingestion interface: Acquire live and historical F1 data, including approximately 3.7 Hz telemetry, positions, lap/sector times, standings, pit stops, weather and race-control events; validate and normalize before persistence and distribution.
+\item
+  Third-party interfaces: Provide HTTP/HTTPS REST and streaming channels such as WebSocket, exchanging structured JSON for filtered live feeds and historical retrieval.
+\item
+  Frontend/backend interface: Web/mobile GUIs communicate through standard web interfaces for authentication, filters, live dashboard updates and historical replay loading.
+\end{itemize}
+
+\subsubsection{Communication Interfaces}\label{communication-interfaces}
+
+External communications use standard Internet protocols (DNS, TCP/IP, HTTP/HTTPS and WebSocket), encryption and credential validation.
+
+\begin{itemize}
+\item
+  Encrypted transport: External communications among clients, third-party systems, RacePulse and OpenF1 shall use HTTPS/TLS (TLS 1.3 or later recommended) to prevent interception and tampering.
+\item
+  Request-response and streaming: Authentication, subscriptions and historical queries use HTTP/HTTPS; low-latency streams and priority alerts use persistent WebSocket connections.
+\item
+  Authentication: Protected interfaces, subscription management and stream access use tokens (e.g.~JWT) or API keys.
+\end{itemize}
+
+\subsection{Functional Requirements}\label{functional-requirements}
+
+\subsubsection{Requirements}\label{requirements}
+
+\paragraph{FR1. Data Acquisition}\label{fr1.-data-acquisition}
+
+\begin{itemize}
+\item
+  \textbf{{[}R1{]}} Acquire race data from OpenF1.
+\item
+  \textbf{{[}R2{]}} Acquire car telemetry including speed, throttle, brake, gear and RPM.
+\item
+  \textbf{{[}R3{]}} Acquire car positions on the circuit.
+\item
+  \textbf{{[}R4{]}} Acquire standings, lap times and sector times.
+\item
+  \textbf{{[}R5{]}} Acquire pit-stop and weather information.
+\item
+  \textbf{{[}R6{]}} Acquire race events such as red flags and safety-car interventions.
+\end{itemize}
+
+\paragraph{FR2. Data Management}\label{fr2.-data-management}
+
+\begin{itemize}
+\item
+  \textbf{{[}R7{]}} Store all data acquired from external sources.
+\item
+  \textbf{{[}R8{]}} Persist historical race data.
+\item
+  \textbf{{[}R9{]}} Organize and retrieve data by race, driver and lap.
+\item
+  \textbf{{[}R10{]}} Ensure historical data is available for subsequent analysis.
+\end{itemize}
+
+\paragraph{FR3. Consumer and Subscription Management}\label{fr3.-consumer-and-subscription-management}
+
+\begin{itemize}
+\item
+  \textbf{{[}R11{]}} Allow enthusiasts to register, log in and manage accounts through the GUI, and developers to register and obtain API credentials (API keys or tokens).
+\item
+  \textbf{{[}R12{]}} Allow human and third-party consumers to create, modify and cancel subscription rules specifying data subsets, such as a driver's telemetry, circuit weather or major race-control events.
+\item
+  \textbf{{[}R13{]}} Ensure consumers receive only subscribed data, avoiding redundant full-stream delivery to unrelated consumers.
+\end{itemize}
+
+\paragraph{FR4. Subscription Management}\label{fr4.-subscription-management}
+
+\begin{itemize}
+\item
+  \textbf{{[}R14{]}} Allow consumers to select data types of interest.
+\item
+  \textbf{{[}R15{]}} Allow consumers to subscribe to specific races.
+\item
+  \textbf{{[}R16{]}} Allow consumers to select specific cars or drivers.
+\item
+  \textbf{{[}R17{]}} Distribute data according to subscriptions.
+\item
+  \textbf{{[}R18{]}} Avoid sending unrequested data.
+\end{itemize}
+
+\paragraph{FR5. Real-time Data Distribution}\label{fr5.-real-time-data-distribution}
+
+The system shall:
+
+\begin{itemize}
+\item
+  \textbf{{[}R19{]}} Deliver live race data to relevant subscribers.
+\item
+  \textbf{{[}R20{]}} Continuously update information during races.
+\item
+  \textbf{{[}R21{]}} Rapidly distribute important race events to subscribers.
+\item
+  \textbf{{[}R22{]}} Prefer deferred processing over dropping data under high load.
+\end{itemize}
+
+\paragraph{FR6. Data Query and Analysis}\label{fr6.-data-query-and-analysis}
+
+The system shall:
+
+\begin{itemize}
+\item
+  \textbf{{[}R23{]}} Allow users to query historical races.
+\item
+  \textbf{{[}R24{]}} Allow users to query historical performance of specific drivers.
+\item
+  \textbf{{[}R25{]}} Allow users to query data for specific laps.
+\item
+  \textbf{{[}R26{]}} Allow users to compare lap times across races.
+\item
+  \textbf{{[}R27{]}} Allow users to query weather at a specific race time.
+\item
+  \textbf{{[}R28{]}} Support telemetry analysis for selected laps.
+\end{itemize}
+
+\paragraph{FR7. User and API Interaction}\label{fr7.-user-and-api-interaction}
+
+The system shall:
+
+\begin{itemize}
+\item
+  \textbf{{[}R29{]}} Provide a GUI for human users.
+\item
+  \textbf{{[}R30{]}} Provide an API for third-party systems.
+\item
+  \textbf{{[}R31{]}} Support different consumer types in obtaining the data they need.
+\end{itemize}
+
+\subsubsection{Requirement Mapping}\label{requirement-mapping}
+
+Here we present tables that map the functional requirements, performance requirements, and domain assumptions onto the goals. These tables are useful to show how the relation $R \wedge D \models G$ holds for every goal (where requirements comprise both functional requirements \texttt{[R]} and performance requirements \texttt{[PR]}).
+
+{
+\renewcommand{\arraystretch}{1.25}
+\setlength{\extrarowheight}{2pt}
+
+% ===================== [G1] =====================
+\begin{longtable}{@{} >{\raggedright\arraybackslash}p{0.48\textwidth} | >{\raggedright\arraybackslash}p{0.48\textwidth} @{}}
+\hline
+\multicolumn{2}{@{} p{0.98\textwidth} @{}}{%
+  \textbf{[G1] Live race data acquisition and persistence:} Continuously acquire live F1 data (high-frequency telemetry, location, lap timing, weather and race-control events) from OpenF1 and persist all records for long-term retrieval.
+} \\*
+\hline
+\textbf{Requirements / Performance Requirements} & \textbf{Domain Assumptions} \\*
+\hline
+\endfirsthead
+\hline
+\multicolumn{2}{@{} p{0.98\textwidth} @{}}{%
+  \textbf{[G1] Live race data acquisition and persistence} \textit{(continued)}
+} \\*
+\hline
+\textbf{Requirements / Performance Requirements} & \textbf{Domain Assumptions} \\*
+\hline
+\endhead
+\hline
+\endfoot
+\textbf{[R1]} Acquire race data from OpenF1. &
+\textbf{[D1]} External source availability: Under normal operating conditions, OpenF1 remains available and accessible during live racing sessions (transient outages are handled as exceptions). \\
+\textbf{[R2]} Acquire car telemetry including speed, throttle, brake, gear and RPM. &
+\textbf{[D2]} External data conformance: Under normal operating conditions, F1 data is supplied at approximately agreed rates ($\approx$3.7 samples/s/car for telemetry and positions), with valid schemas, consistent timestamps, and unique session/race identifiers. \\
+\textbf{[R3]} Acquire car positions on the circuit. &
+\textbf{[D3]} External data fidelity: Telemetry, positions, timing, and race-control events provided by OpenF1 are sufficiently accurate and complete to represent physical track events and race progress. \\
+\textbf{[R4]} Acquire standings, lap times and sector times. &
+\textbf{[D4]} Network connectivity: Public Internet infrastructure provides generally stable connectivity between RacePulse, external data sources, and consumers. \\
+\textbf{[R5]} Acquire pit-stop and weather information. &
+\textbf{[D6]} Lawful consumer behavior: Consumers interact with the platform through authorized interfaces and subscriptions without launching malicious DDoS attacks or tampering with protocols. \\
+\textbf{[R6]} Acquire race events such as red flags and safety-car interventions. & \\
+\textbf{[R7]} Store all data acquired from external sources. & \\
+\textbf{[R8]} Persist historical race data. & \\
+\textbf{[R22]} Prefer deferred processing over dropping data under high load. & \\
+\textbf{[PR5]} Historical retention: Retain detailed historical data for at least five years and keep it retrievable. & \\
+\textbf{[PR6]} Peak load and loss prevention: Avoid uncontrolled loss of received race data during workload spikes; buffer or queue temporarily instead of silently dropping expected data. & \\
+\textbf{[PR7]} Availability and fault isolation: Core live distribution services shall achieve at least 99.9\% availability during active F1 sessions; a single consumer's disconnection or failure shall not affect others. & \\
+\end{longtable}
+
+% ===================== [G2] =====================
+\begin{longtable}{@{} >{\raggedright\arraybackslash}p{0.48\textwidth} | >{\raggedright\arraybackslash}p{0.48\textwidth} @{}}
+\hline
+\multicolumn{2}{@{} p{0.98\textwidth} @{}}{%
+  \textbf{[G2] On-demand subscriptions for heterogeneous consumers:} Enable enthusiasts (GUI) and third-party developers (API) to specify and subscribe to relevant data subsets without redundant information.
+} \\*
+\hline
+\textbf{Requirements / Performance Requirements} & \textbf{Domain Assumptions} \\*
+\hline
+\endfirsthead
+\hline
+\multicolumn{2}{@{} p{0.98\textwidth} @{}}{%
+  \textbf{[G2] On-demand subscriptions for heterogeneous consumers} \textit{(continued)}
+} \\*
+\hline
+\textbf{Requirements / Performance Requirements} & \textbf{Domain Assumptions} \\*
+\hline
+\endhead
+\hline
+\endfoot
+\textbf{[R11]} Allow enthusiasts to register, log in and manage accounts through the GUI, and developers to register and obtain API credentials (API keys or tokens). &
+\textbf{[D1]} External source availability: Under normal operating conditions, OpenF1 remains available and accessible during live racing sessions (transient outages are handled as exceptions). \\
+\textbf{[R12]} Allow human and third-party consumers to create, modify and cancel subscription rules specifying data subsets, such as a driver's telemetry, circuit weather or major race-control events. &
+\textbf{[D2]} External data conformance: Under normal operating conditions, F1 data is supplied at approximately agreed rates ($\approx$3.7 samples/s/car for telemetry and positions), with valid schemas, consistent timestamps, and unique session/race identifiers. \\
+\textbf{[R13]} Ensure consumers receive only subscribed data, avoiding redundant full-stream delivery to unrelated consumers. &
+\textbf{[D3]} External data fidelity: Telemetry, positions, timing, and race-control events provided by OpenF1 are sufficiently accurate and complete to represent physical track events and race progress. \\
+\textbf{[R14]} Allow consumers to select data types of interest. &
+\textbf{[D4]} Network connectivity: Public Internet infrastructure provides generally stable connectivity between RacePulse, external data sources, and consumers. \\
+\textbf{[R15]} Allow consumers to subscribe to specific races. &
+\textbf{[D5]} Consumer runtime environment: GUI users have Internet-connected devices capable of rendering modern web or mobile interfaces; third-party API systems support standard protocols (HTTP/WebSocket) and can parse returned structured payloads. \\
+\textbf{[R16]} Allow consumers to select specific cars or drivers. &
+\textbf{[D6]} Lawful consumer behavior: Consumers interact with the platform through authorized interfaces and subscriptions without launching malicious DDoS attacks or tampering with protocols. \\
+\textbf{[R17]} Distribute data according to subscriptions. &
+\textbf{[D7]} Valid accounts and credential management: Users and developers accessing restricted resources possess valid email addresses or API credentials and safeguard their authentication information. \\
+\textbf{[R18]} Avoid sending unrequested data. & \\
+\textbf{[R19]} Deliver live race data to relevant subscribers. & \\
+\textbf{[R20]} Continuously update information during races. & \\
+\textbf{[R21]} Rapidly distribute important race events to subscribers. & \\
+\textbf{[R29]} Provide a GUI for human users. & \\
+\textbf{[R30]} Provide an API for third-party systems. & \\
+\textbf{[R31]} Support different consumer types in obtaining the data they need. & \\
+\textbf{[PR1]} Concurrent connections: Initially support at least 10,000 simultaneous GUI users and up to 100 concurrent third-party API systems. & \\
+\textbf{[PR2]} Regular live delivery latency: Under normal conditions deliver at least 95\% of live data to subscribers within two seconds of receipt from the external source. & \\
+\textbf{[PR3]} Critical event latency: Under normal conditions deliver critical race-control events such as red flags and safety cars to subscribers within one second of receipt. & \\
+\end{longtable}
+
+% ===================== [G3] =====================
+\begin{longtable}{@{} >{\raggedright\arraybackslash}p{0.48\textwidth} | >{\raggedright\arraybackslash}p{0.48\textwidth} @{}}
+\hline
+\multicolumn{2}{@{} p{0.98\textwidth} @{}}{%
+  \textbf{[G3] Historical queries and replay:} Enable retrieval of up to five years of historical race data, including races, driver performance, lap telemetry and weather, for post-race review and multidimensional analysis.
+} \\*
+\hline
+\textbf{Requirements / Performance Requirements} & \textbf{Domain Assumptions} \\*
+\hline
+\endfirsthead
+\hline
+\multicolumn{2}{@{} p{0.98\textwidth} @{}}{%
+  \textbf{[G3] Historical queries and replay} \textit{(continued)}
+} \\*
+\hline
+\textbf{Requirements / Performance Requirements} & \textbf{Domain Assumptions} \\*
+\hline
+\endhead
+\hline
+\endfoot
+\textbf{[R8]} Persist historical race data. &
+\textbf{[D2]} External data conformance: Under normal operating conditions, F1 data is supplied at approximately agreed rates ($\approx$3.7 samples/s/car for telemetry and positions), with valid schemas, consistent timestamps, and unique session/race identifiers. \\
+\textbf{[R9]} Organize and retrieve data by race, driver and lap. &
+\textbf{[D3]} External data fidelity: Telemetry, positions, timing, and race-control events provided by OpenF1 are sufficiently accurate and complete to represent physical track events and race progress. \\
+\textbf{[R10]} Ensure historical data is available for subsequent analysis. &
+\textbf{[D4]} Network connectivity: Public Internet infrastructure provides generally stable connectivity between RacePulse, external data sources, and consumers. \\
+\textbf{[R23]} Allow users to query historical races. &
+\textbf{[D5]} Consumer runtime environment: GUI users have Internet-connected devices capable of rendering modern web or mobile interfaces; third-party API systems support standard protocols (HTTP/WebSocket) and can parse returned structured payloads. \\
+\textbf{[R24]} Allow users to query historical performance of specific drivers. &
+\textbf{[D6]} Lawful consumer behavior: Consumers interact with the platform through authorized interfaces and subscriptions without launching malicious DDoS attacks or tampering with protocols. \\
+\textbf{[R25]} Allow users to query data for specific laps. &
+\textbf{[D7]} Valid accounts and credential management: Users and developers accessing restricted resources possess valid email addresses or API credentials and safeguard their authentication information. \\
+\textbf{[R26]} Allow users to compare lap times across races. & \\
+\textbf{[R27]} Allow users to query weather at a specific race time. & \\
+\textbf{[R28]} Support telemetry analysis for selected laps. & \\
+\textbf{[R29]} Provide a GUI for human users. & \\
+\textbf{[R30]} Provide an API for third-party systems. & \\
+\textbf{[R31]} Support different consumer types in obtaining the data they need. & \\
+\textbf{[PR4]} Historical query response: Return first results within three seconds for regular race, driver or lap queries, excluding complex bulk telemetry analysis. & \\
+\textbf{[PR5]} Historical retention: Retain detailed historical data for at least five years and keep it retrievable. & \\
+\end{longtable}
+
+% ===================== [G4] =====================
+\begin{longtable}{@{} >{\raggedright\arraybackslash}p{0.48\textwidth} | >{\raggedright\arraybackslash}p{0.48\textwidth} @{}}
+\hline
+\multicolumn{2}{@{} p{0.98\textwidth} @{}}{%
+  \textbf{[G4] Concurrency, availability and extensibility:} Support large concurrent workloads and traffic spikes with fault isolation, and enable tenfold growth, new sources and analytics, and other motorsports.
+} \\*
+\hline
+\textbf{Requirements / Performance Requirements} & \textbf{Domain Assumptions} \\*
+\hline
+\endfirsthead
+\hline
+\multicolumn{2}{@{} p{0.98\textwidth} @{}}{%
+  \textbf{[G4] Concurrency, availability and extensibility} \textit{(continued)}
+} \\*
+\hline
+\textbf{Requirements / Performance Requirements} & \textbf{Domain Assumptions} \\*
+\hline
+\endhead
+\hline
+\endfoot
+\textbf{[R22]} Prefer deferred processing over dropping data under high load. &
+\textbf{[D1]} External source availability: Under normal operating conditions, OpenF1 remains available and accessible during live racing sessions (transient outages are handled as exceptions). \\
+\textbf{[R29]} Provide a GUI for human users. &
+\textbf{[D2]} External data conformance: Under normal operating conditions, F1 data is supplied at approximately agreed rates ($\approx$3.7 samples/s/car for telemetry and positions), with valid schemas, consistent timestamps, and unique session/race identifiers. \\
+\textbf{[R30]} Provide an API for third-party systems. &
+\textbf{[D4]} Network connectivity: Public Internet infrastructure provides generally stable connectivity between RacePulse, external data sources, and consumers. \\
+\textbf{[R31]} Support different consumer types in obtaining the data they need. &
+\textbf{[D5]} Consumer runtime environment: GUI users have Internet-connected devices capable of rendering modern web or mobile interfaces; third-party API systems support standard protocols (HTTP/WebSocket) and can parse returned structured payloads. \\
+\textbf{[PR1]} Concurrent connections: Initially support at least 10,000 simultaneous GUI users and up to 100 concurrent third-party API systems. &
+\textbf{[D6]} Lawful consumer behavior: Consumers interact with the platform through authorized interfaces and subscriptions without launching malicious DDoS attacks or tampering with protocols. \\
+\textbf{[PR6]} Peak load and loss prevention: Avoid uncontrolled loss of received race data during workload spikes; buffer or queue temporarily instead of silently dropping expected data. &
+\textbf{[D8]} Structured interfaces for future sources: Future external data sources, trackside physical devices, and other motorsport feeds expose machine-readable, structured interfaces. \\
+\textbf{[PR7]} Availability and fault isolation: Core live distribution services shall achieve at least 99.9\% availability during active F1 sessions; a single consumer's disconnection or failure shall not affect others. & \\
+\textbf{[PR8]} Scalability and evolution: Support tenfold initial concurrency (100,000 users and 1,000 external systems) without core redesign, and integrate new sources, analytics and motorsports beyond F1. & \\
+\end{longtable}
+
+}
+
+
+\subsubsection{Use Case Diagram}\label{use-case-diagram}
+
+\begin{figure}[H]
+\centering
+\includegraphics{figures/use case diagram.png}
+\caption{Use case diagram}
+\end{figure}
+
+\subsubsection{Use Cases}\label{use-cases}
+
+\paragraph{[UC1] Consumer Registration}\label{uc1-consumer-registration}
+
+{
+\renewcommand{\arraystretch}{1.2}
+\setlength{\extrarowheight}{4pt}
+\begin{longtable}[]{@{}
+  >{\raggedright\arraybackslash}p{(\columnwidth - 2\tabcolsep) * \real{0.2500}}
+  >{\raggedright\arraybackslash}p{(\columnwidth - 2\tabcolsep) * \real{0.7500}}@{}}
+\toprule\noalign{}
+\begin{minipage}[b]{\linewidth}\raggedright
+\textbf{Actors}
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
+Racing enthusiasts, third-party developers
+\end{minipage} \\*
+\midrule\noalign{}
+\endhead
+\bottomrule\noalign{}
+\endlastfoot
+\textbf{Entry Condition} & The consumer has opened the registration page through the GUI or developer portal. \\*
+\textbf{Event Flow} &
+\begin{enumerate}[
+    label=\alph*),
+    leftmargin=1.5em,
+    itemsep=3pt,
+    topsep=0pt,
+    parsep=0pt,
+    partopsep=0pt,
+    before=\leavevmode\vspace{-\baselineskip}
+]
+  \item Select personal or developer account.
+  \item Enter required registration information and submit.
+  \item The system validates information and checks for existing accounts.
+  \item The system creates the account.
+  \item For developers, it generates API credentials and provides them through the portal.
+  \item The system confirms successful registration.
+\end{enumerate} \\*
+\textbf{Exit Condition} & The account is created; developers also receive API credentials. \\*
+\textbf{Exceptions} &
+\begin{enumerate}[
+    label=\alph*),
+    leftmargin=1.5em,
+    itemsep=3pt,
+    topsep=0pt,
+    parsep=0pt,
+    partopsep=0pt,
+    before=\leavevmode\vspace{-\baselineskip}
+]
+  \item Required information is missing.
+  \item Information is invalid or the account exists.
+  \item Account creation fails.
+  \item Credential generation fails and the developer is notified.
+\end{enumerate} \\
+\end{longtable}
+}
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=\textwidth]{figures/Activity Diagram_UC1.png}
+    \caption{Activity Diagram for UC1.}
+    \label{fig:activity_uc1}
+\end{figure}
+
+\paragraph{[UC2] Consumer Authentication --- Authenticate with GUI username/password or API key/token to access restricted resources.}\label{uc2-consumer-authentication-authenticate-with-gui-usernamepassword-or-api-keytoken-to-access-restricted-resources.}
+
+\begin{longtable}[]{@{}
+  >{\raggedright\arraybackslash}p{(\columnwidth - 2\tabcolsep) * \real{0.2500}}
+  >{\raggedright\arraybackslash}p{(\columnwidth - 2\tabcolsep) * \real{0.7500}}@{}}
+\toprule\noalign{}
+\endfirsthead
+\toprule\noalign{}
+\endhead
+\bottomrule\noalign{}
+\endlastfoot
+\textbf{Actors} & Consumer (Racing Enthusiast via GUI, Third-Party System via API) \\
+\midrule\noalign{}
+\textbf{Entry Condition} & The consumer has already registered an account on RacePulse ([UC1]) and possesses valid credentials (username/email and password for GUI, or an API Key/Token for API). \\ \addlinespace[4pt]
+\textbf{Event Flow} &
+\begin{enumerate}[
+    label=\alph*),
+    leftmargin=1.5em,
+    itemsep=3pt,
+    topsep=0pt,
+    parsep=0pt,
+    partopsep=0pt,
+    before=\leavevmode\vspace{-\baselineskip}
+]
+    \item For GUI users: navigate to the login page and submit username/email and password.
+    \item For API consumers: attach the API Key or Bearer Token in the HTTP/WebSocket request header.
+    \item RacePulse validates the submitted credentials against stored records.
+    \item Upon verification, the system issues a session token (e.g., JWT) for GUI access or grants access to restricted API endpoints.
+    \item The consumer is redirected to the personalized dashboard (GUI) or receives an HTTP 200 OK / WebSocket handshake confirmation (API).
+\end{enumerate} \\ \addlinespace[4pt]
+\textbf{Exit Condition} & The consumer is authenticated and authorized to manage subscriptions, receive personalized live feeds, and query historical race data. \\* \addlinespace[4pt]
+\textbf{Exceptions} &
+\begin{enumerate}[
+    label=\alph*),
+    leftmargin=1.5em,
+    itemsep=3pt,
+    topsep=0pt,
+    parsep=0pt,
+    partopsep=0pt,
+    before=\leavevmode\vspace{-\baselineskip}
+]
+    \item Invalid or expired credentials: the system rejects the request, shows an authentication error (GUI) or returns HTTP 401 Unauthorized (API), and prompts re-authentication.
+    \item Account locked or rate limit exceeded: after repeated failed attempts, the system temporarily locks authentication and notifies the user to retry later.
+\end{enumerate} \\
+\end{longtable}
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=\textwidth]{figures/Activity Diagram_UC2.png}
+    \caption{Activity Diagram for UC2.}
+    \label{fig:interaction_uc2}
+\end{figure}
+
+\paragraph{[UC3] Profile and Account Deletion --- Update profile settings or permanently delete the account, revoke subscriptions and erase personal data while preserving official race data.}\label{uc3-profile-and-account-deletion-update-profile-settings-or-permanently-delete-the-account-revoke-subscriptions-and-erase-personal-data-while-preserving-official-race-data.}
+
+\begin{longtable}[]{@{}
+  >{\raggedright\arraybackslash}p{(\columnwidth - 2\tabcolsep) * \real{0.2500}}
+  >{\raggedright\arraybackslash}p{(\columnwidth - 2\tabcolsep) * \real{0.7500}}@{}}
+\toprule\noalign{}
+\endfirsthead
+\toprule\noalign{}
+\endhead
+\bottomrule\noalign{}
+\endlastfoot
+\textbf{Actors} & Registered Consumer \\
+\midrule\noalign{}
+\textbf{Entry Condition} & The consumer is authenticated and has opened the profile management section. \\ \addlinespace[4pt]
+\textbf{Event Flow} &
+\begin{enumerate}[
+    label=\alph*),
+    leftmargin=1.5em,
+    itemsep=3pt,
+    topsep=0pt,
+    parsep=0pt,
+    partopsep=0pt,
+    before=\leavevmode\vspace{-\baselineskip}
+]
+    \item The consumer submits updated profile settings, or initiates permanent account deletion by providing confirmation credentials.
+    \item The system validates the submitted profile fields or verifies the deletion credentials.
+    \item The system saves the updated profile settings, or revokes all active subscriptions and erases the consumer's personal profile data while retaining official racing datasets.
+    \item The system confirms the profile update, or terminates the active session and redirects the consumer to the public home page.
+\end{enumerate} \\ \addlinespace[4pt]
+\textbf{Exit Condition} & The consumer's profile is updated, or the account and personal data are permanently deleted. \\* \addlinespace[4pt]
+\textbf{Exceptions} &
+\begin{enumerate}[
+    label=\alph*),
+    leftmargin=1.5em,
+    itemsep=3pt,
+    topsep=0pt,
+    parsep=0pt,
+    partopsep=0pt,
+    before=\leavevmode\vspace{-\baselineskip}
+]
+    \item The consumer cancels the operation or leaves mandatory fields empty; the system aborts without making changes.
+    \item The system detects invalid or duplicate profile fields, or rejects mismatched deletion credentials, displaying an error message.
+    \item The system encounters a storage failure during the update or deletion operation, rolls back the transaction to prevent partial changes, and notifies the consumer.
+\end{enumerate} \\
+\end{longtable}
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=\textwidth]{figures/Activity Diagram_UC3.png}
+    \caption{Activity Diagram for UC3.}
+    \label{fig:interaction_uc3}
+\end{figure}
+
+\paragraph{[UC4] Configure Data Subscription --- Specify session, driver, telemetry, weather or race-control filters to avoid redundant full-stream delivery.}\label{uc4-configure-data-subscription-specify-session-driver-telemetry-weather-or-race-control-filters-to-avoid-redundant-full-stream-delivery.}
+
+\begin{longtable}[]{@{}
+  >{\raggedright\arraybackslash}p{(\columnwidth - 2\tabcolsep) * \real{0.2500}}
+  >{\raggedright\arraybackslash}p{(\columnwidth - 2\tabcolsep) * \real{0.7500}}@{}}
+\toprule\noalign{}
+\endfirsthead
+\toprule\noalign{}
+\endhead
+\bottomrule\noalign{}
+\endlastfoot
+\textbf{Actors} & Racing enthusiasts, third-party applications \\
+\midrule\noalign{}
+\textbf{Entry Condition} & The consumer is authenticated and can access subscription configuration via GUI or API. \\ \addlinespace[4pt]
+\textbf{Event Flow} &
+\begin{enumerate}[
+    label=\alph*),
+    leftmargin=1.5em,
+    itemsep=3pt,
+    topsep=0pt,
+    parsep=0pt,
+    partopsep=0pt,
+    before=\leavevmode\vspace{-\baselineskip}
+]
+    \item Request available sessions and data categories.
+    \item The system returns options.
+    \item Select sessions, drivers, telemetry metrics, weather or race-control events.
+    \item Submit configuration.
+    \item The system validates parameters.
+    \item Save and activate the subscription.
+    \item Confirm success and deliver only matching information.
+\end{enumerate} \\ \addlinespace[4pt]
+\textbf{Exit Condition} & The configuration is saved and active; subsequent delivery follows the filters. \\* \addlinespace[4pt]
+\textbf{Exceptions} &
+\begin{enumerate}[
+    label=\alph*),
+    leftmargin=1.5em,
+    itemsep=3pt,
+    topsep=0pt,
+    parsep=0pt,
+    partopsep=0pt,
+    before=\leavevmode\vspace{-\baselineskip}
+]
+    \item No available sessions or categories.
+    \item Invalid or unsupported parameters.
+    \item Saving or activation fails.
+\end{enumerate} \\
+\end{longtable}
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=\textwidth]{figures/Activity Diagram_UC4.png}
+    \caption{Activity Diagram for UC4.}
+    \label{fig:activity_uc4}
+\end{figure}
+
+\paragraph{[UC5] Update / Cancel Subscription --- Modify filters before or during a race, or cancel unwanted streams.}\label{uc5-update-cancel-subscription-modify-filters-before-or-during-a-race-or-cancel-unwanted-streams.}
+
+\begin{longtable}[]{@{}
+  >{\raggedright\arraybackslash}p{(\columnwidth - 2\tabcolsep) * \real{0.2500}}
+  >{\raggedright\arraybackslash}p{(\columnwidth - 2\tabcolsep) * \real{0.7500}}@{}}
+\toprule\noalign{}
+\endfirsthead
+\toprule\noalign{}
+\endhead
+\bottomrule\noalign{}
+\endlastfoot
+\textbf{Actors} & Consumer (Racing Enthusiast via GUI, Third-Party System via API) \\
+\midrule\noalign{}
+\textbf{Entry Condition} & The consumer is authenticated ([UC2]) and has at least one active or saved data subscription ([UC4]). \\ \addlinespace[4pt]
+\textbf{Event Flow} &
+\begin{enumerate}[
+    label=\alph*),
+    leftmargin=1.5em,
+    itemsep=3pt,
+    topsep=0pt,
+    parsep=0pt,
+    partopsep=0pt,
+    before=\leavevmode\vspace{-\baselineskip}
+]
+    \item Access the active subscription list via the GUI subscription settings panel or send a PUT/PATCH/DELETE request to the subscription management API.
+    \item Select a target subscription and choose either to modify its filter rules (e.g., adding/removing drivers, telemetry metrics, or weather alerts) or to cancel the subscription.
+    \item Submit the update or cancellation request.
+    \item If updating, validate the modified filter parameters ([UC4] validation logic) and update the active routing filter in real time without interrupting the session.
+    \item If canceling, deactivate the routing rule, terminate the live data push stream, and remove or archive the subscription profile.
+    \item Confirm the change to the consumer.
+\end{enumerate} \\ \addlinespace[4pt]
+\textbf{Exit Condition} & The active routing filter is updated immediately (so subsequent packets reflect the new filter), or the data stream is cleanly terminated upon cancellation. \\* \addlinespace[4pt]
+\textbf{Exceptions} &
+\begin{enumerate}[
+    label=\alph*),
+    leftmargin=1.5em,
+    itemsep=3pt,
+    topsep=0pt,
+    parsep=0pt,
+    partopsep=0pt,
+    before=\leavevmode\vspace{-\baselineskip}
+]
+    \item Invalid modified parameters: if the updated filter contains invalid driver IDs, unsupported metrics, or non-existent session IDs, reject the modification, keep the previous valid configuration, and return a validation error.
+    \item Subscription not found: if the targeted subscription ID does not exist or is already canceled, return a ``Subscription Not Found'' (404) error.
+\end{enumerate} \\
+\end{longtable}
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=\textwidth]{figures/Activity Diagram_UC5.png}
+    \caption{Activity Diagram for UC5.}
+    \label{fig:interaction_uc5}
+\end{figure}
+
+
+\paragraph{[UC6] Ingest Live Session Data --- Continuously acquire high-frequency telemetry/positions and low-frequency events/weather from OpenF1.}\label{uc6-ingest-live-session-data-continuously-acquire-high-frequency-telemetrypositions-and-low-frequency-eventsweather-from-openf1.}
+
+\begin{longtable}[]{@{}
+  >{\raggedright\arraybackslash}p{(\columnwidth - 2\tabcolsep) * \real{0.2500}}
+  >{\raggedright\arraybackslash}p{(\columnwidth - 2\tabcolsep) * \real{0.7500}}@{}}
+\toprule\noalign{}
+\endfirsthead
+\toprule\noalign{}
+\endhead
+\bottomrule\noalign{}
+\endlastfoot
+\textbf{Actors} & Session Scheduler, OpenF1 \\
+\midrule\noalign{}
+\textbf{Entry Condition} & A Formula 1 session becomes active and RacePulse holds valid commercial credentials for OpenF1 live access. \\ \addlinespace[4pt]
+\textbf{Event Flow} &
+\begin{enumerate}[
+    label=\alph*),
+    leftmargin=1.5em,
+    itemsep=3pt,
+    topsep=0pt,
+    parsep=0pt,
+    partopsep=0pt,
+    before=\leavevmode\vspace{-\baselineskip}
+]
+    \item The system establishes an authenticated live connection with OpenF1 at the scheduled session start.
+    \item OpenF1 continuously transmits live telemetry, approximate car positions on the circuit, lap and sector times, driver positions and intervals, pit-stop information, weather conditions, and race-control events.
+    \item The system receives each incoming packet, attaches a local reception timestamp, and validates its schema.
+\end{enumerate} \\ \addlinespace[4pt]
+\textbf{Exit Condition} & The system has successfully established the live data ingestion process and continuously receives, timestamps, and validates incoming racing session data. \\* \addlinespace[4pt]
+\textbf{Exceptions} &
+\begin{enumerate}[
+    label=\alph*),
+    leftmargin=1.5em,
+    itemsep=3pt,
+    topsep=0pt,
+    parsep=0pt,
+    partopsep=0pt,
+    before=\leavevmode\vspace{-\baselineskip}
+]
+    \item The system fails to connect or authenticate with OpenF1, logs the error, and retries with exponential backoff.
+    \item OpenF1 becomes unreachable mid-session; the system logs the outage, notifies affected subscribers, and attempts reconnection.
+    \item The system receives a malformed packet from OpenF1, logs the error, and discards the packet without halting ingestion.
+\end{enumerate} \\
+\end{longtable}
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=\textwidth]{figures/Activity Diagram_UC6.png}
+    \caption{Activity Diagram for UC6.}
+    \label{fig:interaction_uc6}
+\end{figure}
+
+\paragraph{[UC7] Persist F1 Session Data --- Validate, clean and retain data for at least five years, reconnect or buffer during failures and peaks.}\label{uc7-persist-f1-session-data-validate-clean-and-retain-data-for-at-least-five-years-reconnect-or-buffer-during-failures-and-peaks.}
+
+\begin{longtable}[]{@{}
+  >{\raggedright\arraybackslash}p{(\columnwidth - 2\tabcolsep) * \real{0.2500}}
+  >{\raggedright\arraybackslash}p{(\columnwidth - 2\tabcolsep) * \real{0.7500}}@{}}
+\toprule\noalign{}
+\endfirsthead
+\toprule\noalign{}
+\endhead
+\bottomrule\noalign{}
+\endlastfoot
+\textbf{Actors} & OpenF1 (external data provider) \\
+\midrule\noalign{}
+\textbf{Entry Condition} & RacePulse has started acquiring data for an F1 session. \\ \addlinespace[4pt]
+\textbf{Event Flow} &
+\begin{enumerate}[
+    label=\alph*),
+    leftmargin=1.5em,
+    itemsep=3pt,
+    topsep=0pt,
+    parsep=0pt,
+    partopsep=0pt,
+    before=\leavevmode\vspace{-\baselineskip}
+]
+    \item Acquire data from OpenF1.
+    \item Validate format, completeness and consistency.
+    \item Process data, identify duplicates and associate records with sessions, drivers, laps and timestamps where applicable.
+    \item Persist processed data while retaining raw information.
+    \item Make stored data available for retrieval, replay and analysis.
+    \item Retain detailed data for at least five years.
+\end{enumerate} \\ \addlinespace[4pt]
+\textbf{Exit Condition} & Acquired data is persisted and available for retrieval and analysis. \\* \addlinespace[4pt]
+\textbf{Exceptions} &
+\begin{enumerate}[
+    label=\alph*),
+    leftmargin=1.5em,
+    itemsep=3pt,
+    topsep=0pt,
+    parsep=0pt,
+    partopsep=0pt,
+    before=\leavevmode\vspace{-\baselineskip}
+]
+    \item OpenF1 disconnects; reconnect and recover missing data where possible.
+    \item Incomplete or invalid data is retained and flagged for processing.
+    \item Buffer incoming data when load exceeds capacity.
+    \item If storage is unavailable, retain pending data and retry.
+\end{enumerate} \\
+\end{longtable}
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=\textwidth]{figures/Activity Diagram_UC7.png}
+    \caption{Activity Diagram for UC7.}
+    \label{fig:activity_uc7}
+\end{figure}
+
+\paragraph{[UC8] Receive Real-Time Race Feed --- Match live data to subscriptions and deliver at least 95\% within two seconds.}\label{uc8-receive-real-time-race-feed-match-live-data-to-subscriptions-and-deliver-at-least-95-within-two-seconds.}
+
+\begin{longtable}[]{@{}
+  >{\raggedright\arraybackslash}p{(\columnwidth - 2\tabcolsep) * \real{0.2500}}
+  >{\raggedright\arraybackslash}p{(\columnwidth - 2\tabcolsep) * \real{0.7500}}@{}}
+\toprule\noalign{}
+\endfirsthead
+\toprule\noalign{}
+\endhead
+\bottomrule\noalign{}
+\endlastfoot
+\textbf{Actors} & Consumer (Racing Enthusiast, Third-Party System) \\
+\midrule\noalign{}
+\textbf{Entry Condition} & A Formula 1 racing session is active, live data is being ingested and normalized ([UC6] $\rightarrow$ [UC7]), and the consumer has an active subscription ([UC4]) with an open GUI WebSocket or API streaming connection. \\ \addlinespace[4pt]
+\textbf{Event Flow} &
+\begin{enumerate}[
+    label=\alph*),
+    leftmargin=1.5em,
+    itemsep=3pt,
+    topsep=0pt,
+    parsep=0pt,
+    partopsep=0pt,
+    before=\leavevmode\vspace{-\baselineskip}
+]
+    \item Receive a normalized real-time data packet from the ingestion/persistence pipeline ([UC7]).
+    \item If the packet represents a high-priority race-control event (e.g., Red Flag, Safety Car), trigger [UC9] (Receive Urgent Race-Control Alerts) for sub-second delivery.
+    \item Evaluate incoming packets against all active consumer subscription filters.
+    \item For each matching subscription, route only the requested data subset (excluding unsubscribed metrics) to the consumer's delivery channel (GUI dashboard or API stream, specialized by [UC10] and [UC11]).
+    \item Deliver at least 95\% of standard real-time packets to subscribed consumers within 2 seconds of reception from OpenF1.
+\end{enumerate} \\ \addlinespace[4pt]
+\textbf{Exit Condition} & Subscribed consumers receive an accurate, filtered, chronological stream of live race data within latency targets. \\* \addlinespace[4pt]
+\textbf{Exceptions} &
+\begin{enumerate}[
+    label=\alph*),
+    leftmargin=1.5em,
+    itemsep=3pt,
+    topsep=0pt,
+    parsep=0pt,
+    partopsep=0pt,
+    before=\leavevmode\vspace{-\baselineskip}
+]
+    \item Workload spike / backpressure: during burst traffic peaks, queue packets in a chronological buffer and deliver them with a minor, controlled delay rather than silently dropping records.
+    \item Individual consumer disconnection: if a consumer's network connection drops, isolate the fault, pause delivery for that client without affecting other consumers, and clean up resources upon timeout.
+\end{enumerate} \\
+\end{longtable}
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=\textwidth]{figures/Activity Diagram_UC8.png}
+    \caption{Activity Diagram for UC8.}
+    \label{fig:interaction_uc8}
+\end{figure}
+
+\paragraph{[UC9] Receive Urgent Race-Control Alerts --- Prioritize critical events such as red flags and safety cars and deliver alerts within one second.}\label{uc9-receive-urgent-race-control-alerts-prioritize-critical-events-such-as-red-flags-and-safety-cars-and-deliver-alerts-within-one-second.}
+
+\begin{longtable}[]{@{}
+  >{\raggedright\arraybackslash}p{(\columnwidth - 2\tabcolsep) * \real{0.2500}}
+  >{\raggedright\arraybackslash}p{(\columnwidth - 2\tabcolsep) * \real{0.7500}}@{}}
+\toprule\noalign{}
+\endfirsthead
+\toprule\noalign{}
+\endhead
+\bottomrule\noalign{}
+\endlastfoot
+\textbf{Actors} & Registered Consumer, OpenF1 \\
+\midrule\noalign{}
+\textbf{Entry Condition} & A racing session is active, and the consumer is authenticated ([UC2]), connected, and subscribed ([UC4]) to race-control events. \\ \addlinespace[4pt]
+\textbf{Event Flow} &
+\begin{enumerate}[
+    label=\alph*),
+    leftmargin=1.5em,
+    itemsep=3pt,
+    topsep=0pt,
+    parsep=0pt,
+    partopsep=0pt,
+    before=\leavevmode\vspace{-\baselineskip}
+]
+    \item OpenF1 emits a race-control event, which the system ingests and classifies according to its criticality (e.g., red flag or safety-car announcement).
+    \item The system assigns highest dispatch priority to the alert and filters active subscriptions to identify subscribed consumers for that session.
+    \item The system pushes the urgent alert to each matching consumer through their active GUI or API channel, giving it the highest dispatch priority.
+    \item The consumer receives and displays or processes the urgent alert in real time.
+\end{enumerate} \\ \addlinespace[4pt]
+\textbf{Exit Condition} & The urgent race-control alert has been delivered to all reachable matching consumers, while failed client sessions are isolated without affecting other consumers. \\* \addlinespace[4pt]
+\textbf{Exceptions} &
+\begin{enumerate}[
+    label=\alph*),
+    leftmargin=1.5em,
+    itemsep=3pt,
+    topsep=0pt,
+    parsep=0pt,
+    partopsep=0pt,
+    before=\leavevmode\vspace{-\baselineskip}
+]
+    \item OpenF1 emits a malformed or non-critical race-control event, and the system discards it or routes it via standard live distribution ([UC8]).
+    \item The system finds no connected consumer subscribed to race-control events for that session and persists the event without sending alerts.
+    \item The consumer's client disconnects or stalls during dispatch, and the system isolates that session without delaying delivery to other consumers.
+\end{enumerate} \\
+\end{longtable}
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=\textwidth]{figures/Activity Diagram_UC9.png}
+    \caption{Activity Diagram for UC9.}
+    \label{fig:interaction_uc9}
+\end{figure}
+
+\paragraph{[UC10] View Live Interactive Race Map --- View positions, lap times, standings and gaps through the GUI.}\label{uc10-view-live-interactive-race-map-view-positions-lap-times-standings-and-gaps-through-the-gui.}
+
+\begin{longtable}[]{@{}
+  >{\raggedright\arraybackslash}p{(\columnwidth - 2\tabcolsep) * \real{0.2500}}
+  >{\raggedright\arraybackslash}p{(\columnwidth - 2\tabcolsep) * \real{0.7500}}@{}}
+\toprule\noalign{}
+\endfirsthead
+\toprule\noalign{}
+\endhead
+\bottomrule\noalign{}
+\endlastfoot
+\textbf{Actors} & Racing enthusiasts \\
+\midrule\noalign{}
+\textbf{Entry Condition} & The user has accessed the GUI and a live session is available. \\ \addlinespace[4pt]
+\textbf{Event Flow} &
+\begin{enumerate}[
+    label=\alph*),
+    leftmargin=1.5em,
+    itemsep=3pt,
+    topsep=0pt,
+    parsep=0pt,
+    partopsep=0pt,
+    before=\leavevmode\vspace{-\baselineskip}
+]
+    \item Select a live session.
+    \item Retrieve its latest information.
+    \item Display an interactive circuit map with approximate positions, lap times, standings and gaps.
+    \item Continuously update as new data arrives.
+    \item Select a car or driver for details.
+    \item Display requested details and continue updating.
+\end{enumerate} \\ \addlinespace[4pt]
+\textbf{Exit Condition} & The user leaves the live visualization and related updates stop. \\* \addlinespace[4pt]
+\textbf{Exceptions} &
+\begin{enumerate}[
+    label=\alph*),
+    leftmargin=1.5em,
+    itemsep=3pt,
+    topsep=0pt,
+    parsep=0pt,
+    partopsep=0pt,
+    before=\leavevmode\vspace{-\baselineskip}
+]
+    \item No live session.
+    \item Live information temporarily unavailable.
+    \item Stream interrupted; notify the user that information may be stale.
+    \item Selected car or driver details unavailable.
+\end{enumerate} \\
+\end{longtable}
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=\textwidth]{figures/Activity Diagram_UC10.png}
+    \caption{Activity Diagram for UC10.}
+    \label{fig:activity_uc10}
+\end{figure}
+
+\paragraph{[UC11] Consume Live Telemetry Stream --- External systems consume selected drivers' high-frequency speed, throttle, brake, gear, RPM and pit-stop events through streaming or polling APIs.}\label{uc11-consume-live-telemetry-stream-external-systems-consume-selected-drivers-high-frequency-speed-throttle-brake-gear-rpm-and-pit-stop-events-through-streaming-or-polling-apis.}
+
+\begin{longtable}[]{@{}
+  >{\raggedright\arraybackslash}p{(\columnwidth - 2\tabcolsep) * \real{0.2500}}
+  >{\raggedright\arraybackslash}p{(\columnwidth - 2\tabcolsep) * \real{0.7500}}@{}}
+\toprule\noalign{}
+\endfirsthead
+\toprule\noalign{}
+\endhead
+\bottomrule\noalign{}
+\endlastfoot
+\textbf{Actors} & Third-Party System (API Consumer) \\
+\midrule\noalign{}
+\textbf{Entry Condition} & The third-party system is authenticated via API Key/Token ([UC2]) and has configured a subscription ([UC4]) specifying high-frequency car telemetry and/or pit-stop events for selected drivers. \\ \addlinespace[4pt]
+\textbf{Event Flow} &
+\begin{enumerate}[
+    label=\alph*),
+    leftmargin=1.5em,
+    itemsep=3pt,
+    topsep=0pt,
+    parsep=0pt,
+    partopsep=0pt,
+    before=\leavevmode\vspace{-\baselineskip}
+]
+    \item Establish a persistent streaming connection (e.g., WebSocket / Server-Sent Events) or initiate authenticated polling requests to the RacePulse Telemetry API.
+    \item During an active racing session, RacePulse continuously executes [UC8] to filter incoming $\approx$3.7 Hz telemetry records (speed, throttle, brake, gear, RPM) and pit-stop events according to the application's subscription rules.
+    \item Serialize the filtered telemetry packets into structured JSON payloads and stream them over the API within 2 seconds of acquisition.
+    \item Parse the incoming stream in real time to drive external analytics, live telemetry plots, or strategy models.
+\end{enumerate} \\ \addlinespace[4pt]
+\textbf{Exit Condition} & The third-party system continuously consumes low-latency, driver-specific high-frequency telemetry without bandwidth overhead from irrelevant data. \\* \addlinespace[4pt]
+\textbf{Exceptions} &
+\begin{enumerate}[
+    label=\alph*),
+    leftmargin=1.5em,
+    itemsep=3pt,
+    topsep=0pt,
+    parsep=0pt,
+    partopsep=0pt,
+    before=\leavevmode\vspace{-\baselineskip}
+]
+    \item API rate limit / quota exceeded: if a polling third-party system exceeds its allowed request rate, return an HTTP 429 Too Many Requests status with a \texttt{Retry-After} header.
+    \item Stream connection interrupted: if the WebSocket/stream disconnects, the third-party system reconnects using its API credentials; RacePulse resumes streaming from the latest available packets without impacting other API consumers.
+\end{enumerate} \\
+\end{longtable}
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=\textwidth]{figures/Activity Diagram_UC11.png}
+    \caption{Activity Diagram for UC11.}
+    \label{fig:interaction_uc11}
+\end{figure}
+
+\paragraph{[UC12] Query Historical Race Data --- Query five years of data by season, meeting, driver, lap or time range via GUI/API; first results within three seconds for regular queries.}\label{uc12-query-historical-race-data-query-five-years-of-data-by-season-meeting-driver-lap-or-time-range-via-guiapi-first-results-within-three-seconds-for-regular-queries.}
+
+\begin{longtable}[]{@{}
+  >{\raggedright\arraybackslash}p{(\columnwidth - 2\tabcolsep) * \real{0.2500}}
+  >{\raggedright\arraybackslash}p{(\columnwidth - 2\tabcolsep) * \real{0.7500}}@{}}
+\toprule\noalign{}
+\endfirsthead
+\toprule\noalign{}
+\endhead
+\bottomrule\noalign{}
+\endlastfoot
+\textbf{Actors} & Registered Consumer \\
+\midrule\noalign{}
+\textbf{Entry Condition} & The consumer is authenticated and has accessed the historical query GUI or API. \\ \addlinespace[4pt]
+\textbf{Event Flow} &
+\begin{enumerate}[
+    label=\alph*),
+    leftmargin=1.5em,
+    itemsep=3pt,
+    topsep=0pt,
+    parsep=0pt,
+    partopsep=0pt,
+    before=\leavevmode\vspace{-\baselineskip}
+]
+    \item The consumer enters filter criteria (season/session, driver, car, lap range, time interval, or data type) and submits the historical query.
+    \item The system validates the parameters and verifies that the requested timeframe falls within the 5-year retention window.
+    \item The system retrieves matching records from persistent storage and returns the initial batch of results to the consumer.
+    \item The consumer inspects the historical results in the GUI or parses the structured payload via the API.
+\end{enumerate} \\ \addlinespace[4pt]
+\textbf{Exit Condition} & The system has successfully delivered the initial batch of matching historical records to the consumer. \\* \addlinespace[4pt]
+\textbf{Exceptions} &
+\begin{enumerate}[
+    label=\alph*),
+    leftmargin=1.5em,
+    itemsep=3pt,
+    topsep=0pt,
+    parsep=0pt,
+    partopsep=0pt,
+    before=\leavevmode\vspace{-\baselineskip}
+]
+    \item The consumer cancels the request before submission, and the system aborts the operation without executing the query.
+    \item The system detects missing or invalid query parameters, or a requested timeframe exceeding the 5-year retention period, and rejects the query with an appropriate validation error.
+    \item The system finds no historical records matching the filter criteria, returns an empty result set, and notifies the consumer.
+\end{enumerate} \\
+\end{longtable}
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=\textwidth]{figures/Activity Diagram_UC12.png}
+    \caption{Activity Diagram for UC12.}
+    \label{fig:interaction_uc12}
+\end{figure}
+
+\paragraph{[UC13] Replay Past Race Session --- Replay trajectories, gaps, pit stops and race-control events through GUI timeline controls.}\label{uc13-replay-past-race-session-replay-trajectories-gaps-pit-stops-and-race-control-events-through-gui-timeline-controls.}
+
+\begin{longtable}[]{@{}
+  >{\raggedright\arraybackslash}p{(\columnwidth - 2\tabcolsep) * \real{0.2500}}
+  >{\raggedright\arraybackslash}p{(\columnwidth - 2\tabcolsep) * \real{0.7500}}@{}}
+\toprule\noalign{}
+\endfirsthead
+\toprule\noalign{}
+\endhead
+\bottomrule\noalign{}
+\endlastfoot
+\textbf{Actors} & Racing enthusiasts \\
+\midrule\noalign{}
+\textbf{Entry Condition} & The user has accessed the GUI and historical race data is available. \\ \addlinespace[4pt]
+\textbf{Event Flow} &
+\begin{enumerate}[
+    label=\alph*),
+    leftmargin=1.5em,
+    itemsep=3pt,
+    topsep=0pt,
+    parsep=0pt,
+    partopsep=0pt,
+    before=\leavevmode\vspace{-\baselineskip}
+]
+    \item Open historical sessions.
+    \item The system lists available sessions.
+    \item Select a session.
+    \item Retrieve data and initialize replay.
+    \item Display map, historical positions, lap times, standings, gaps, pit stops and race-control events.
+    \item Start replay and use play, pause, seek or speed controls.
+    \item Update visualization according to selected time and speed.
+    \item End replay or leave the page.
+\end{enumerate} \\ \addlinespace[4pt]
+\textbf{Exit Condition} & Replay ends or the user leaves, terminating playback. \\* \addlinespace[4pt]
+\textbf{Exceptions} &
+\begin{enumerate}[
+    label=\alph*),
+    leftmargin=1.5em,
+    itemsep=3pt,
+    topsep=0pt,
+    parsep=0pt,
+    partopsep=0pt,
+    before=\leavevmode\vspace{-\baselineskip}
+]
+    \item[b)] No historical sessions.
+    \item[d)] Data unavailable or incomplete.
+    \item[f)] Selected time outside replay range.
+    \item[g)] Required data cannot be retrieved; pause and notify the user.
+\end{enumerate} \\
+\end{longtable}
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=\textwidth]{figures/Activity Diagram_UC13.png}
+    \caption{Activity Diagram for UC13.}
+    \label{fig:activity_uc13}
+\end{figure}
+
+\paragraph{[UC14] Extract Multi-Race and Telemetry Analytics --- External systems retrieve standings evolution, lap comparisons, weather at specific times and detailed selected-lap telemetry across races through historical APIs.}\label{uc14-extract-multi-race-and-telemetry-analytics-external-systems-retrieve-standings-evolution-lap-comparisons-weather-at-specific-times-and-detailed-selected-lap-telemetry-across-races-through-historical-apis.}
+
+\begin{longtable}[]{@{}
+  >{\raggedright\arraybackslash}p{(\columnwidth - 2\tabcolsep) * \real{0.2500}}
+  >{\raggedright\arraybackslash}p{(\columnwidth - 2\tabcolsep) * \real{0.7500}}@{}}
+\toprule\noalign{}
+\endfirsthead
+\toprule\noalign{}
+\endhead
+\bottomrule\noalign{}
+\endlastfoot
+\textbf{Actors} & Third-Party System (API Consumer) \\
+\midrule\noalign{}
+\textbf{Entry Condition} & The third-party system is authenticated via API Key/Token ([UC2]), and historical race data (up to 5 years) is persisted and indexed in RacePulse storage ([UC7]). \\ \addlinespace[4pt]
+\textbf{Event Flow} &
+\begin{enumerate}[
+    label=\alph*),
+    leftmargin=1.5em,
+    itemsep=3pt,
+    topsep=0pt,
+    parsep=0pt,
+    partopsep=0pt,
+    before=\leavevmode\vspace{-\baselineskip}
+]
+    \item Send a structured analytical query to the RacePulse Historical Analytics API specifying multi-race criteria (e.g., driver position evolution across multiple Grands Prix, cross-race lap/sector time comparisons, weather conditions at specific timestamps, or full $\approx$3.7 Hz telemetry logs for selected laps).
+    \item Validate API credentials, query syntax, and the requested date/season range (within the 5-year retention window).
+    \item Leverage [UC12] (Query Historical Race Data) to query the persistent repository and aggregate the requested multi-race datasets.
+    \item For standard multi-race lap/standing queries, return the initial structured JSON results within 3 seconds.
+    \item For heavy high-frequency telemetry extractions across multiple laps/sessions, stream or paginate the complete dataset asynchronously until transfer completion.
+\end{enumerate} \\ \addlinespace[4pt]
+\textbf{Exit Condition} & The third-party system receives accurate, structured multi-race historical and telemetry datasets ready for offline statistical or performance modeling. \\* \addlinespace[4pt]
+\textbf{Exceptions} &
+\begin{enumerate}[
+    label=\alph*),
+    leftmargin=1.5em,
+    itemsep=3pt,
+    topsep=0pt,
+    parsep=0pt,
+    partopsep=0pt,
+    before=\leavevmode\vspace{-\baselineskip}
+]
+    \item Query range out of bounds / invalid parameters: if the requested season is older than 5 years or filter parameters are malformed, return an HTTP 400 Bad Request error specifying the invalid field.
+    \item Large dataset timeout / pagination: if telemetry volume exceeds single-response payload limits, return the first batch within 3 seconds along with pagination cursors or a batch download link.
+\end{enumerate} \\
+\end{longtable}
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=\textwidth]{figures/Activity Diagram_UC14.png}
+    \caption{Activity Diagram for UC14.}
+    \label{fig:interaction_uc14}
+\end{figure}
+
+\subsubsection{Mapping on Use Cases}
+\label{mapping-on-use-cases}
+
+The following table establishes the traceability between
+the identified use cases, the corresponding functional
+and performance requirements, and the domain assumptions
+on which their execution relies.
+
+\begingroup
+\renewcommand{\arraystretch}{1.35}
+\setlength{\tabcolsep}{6pt}
+
+\begin{longtable}{
+    |>{\raggedright\arraybackslash}p{0.14\textwidth}
+    |>{\raggedright\arraybackslash}p{0.46\textwidth}
+    |>{\raggedright\arraybackslash}p{0.27\textwidth}|
+}
+\hline
+\textbf{Use Case} &
+\textbf{Requirements} &
+\textbf{Domain Assumptions} \\
+\hline
+\endfirsthead
+
+\hline
+\textbf{Use Case} &
+\textbf{Requirements} &
+\textbf{Domain Assumptions} \\
+\hline
+\endhead
+
+\textbf{UC1} &
+R11, R29, R30 &
+D4, D5, D6 \\
+\hline
+
+\textbf{UC2} &
+R11, R29, R30 &
+D4, D5, D6 \\
+\hline
+
+\textbf{UC3} &
+R7, R8, R11, R12, R29, R30 &
+D4, D5, D6, D7 \\
+\hline
+
+\textbf{UC4} &
+R12, R13, R14, R15, R16, R17, R18,
+R29, R30, R31 &
+D4, D5, D6, D7 \\
+\hline
+
+\textbf{UC5} &
+R12, R13, R14, R15, R16, R17, R18 &
+D4, D5, D6, D7 \\
+\hline
+
+\textbf{UC6} &
+R1, R2, R3, R4, R5, R6, R22, PR6 &
+D1, D2, D3, D4 \\
+\hline
+
+\textbf{UC7} &
+R7, R8, R9, R10, R22, PR5, PR6 &
+D1, D2, D3, D4 \\
+\hline
+
+\textbf{UC8} &
+R13, R17, R18, R19, R20, R22,
+R29, R30, R31, PR2, PR7 &
+D1, D2, D3, D4, D5, D6 \\
+\hline
+
+\textbf{UC9} &
+R6, R13, R17, R18, R21,
+R29, R30, PR3, PR7 &
+D1, D2, D3, D4, D5, D6 \\
+\hline
+
+\textbf{UC10} &
+R3, R4, R13, R17, R19, R20,
+R29, PR2 &
+D1, D2, D3, D4, D6 \\
+\hline
+
+\textbf{UC11} &
+R2, R5, R13, R16, R17, R18,
+R19, R20, R30, R31, PR2 &
+D1, D2, D3, D4, D5, D6 \\
+\hline
+
+\textbf{UC12} &
+R8, R9, R10, R23, R24, R25,
+R27, R29, R30, PR4, PR5 &
+D2, D3, D4, D5, D6 \\
+\hline
+
+\textbf{UC13} &
+R8, R9, R10, R23, R29, PR5 &
+D2, D3, D4, D6 \\
+\hline
+
+\textbf{UC14} &
+R8, R9, R10, R23, R24, R25,
+R26, R27, R28, R30, PR4, PR5 &
+D2, D3, D4, D5, D6 \\
+\hline
+
+\end{longtable}
+\endgroup
+
+
+\subsection{Performance Requirements}\label{performance-requirements}
+
+\begin{itemize}
+\item
+  \textbf{{[}PR1{]} Concurrent connections:} Initially support at least 10,000 simultaneous GUI users and up to 100 concurrent third-party API systems.
+\item
+  \textbf{{[}PR2{]} Regular live delivery latency:} Under normal conditions deliver at least 95\% of live data to subscribers within two seconds of receipt from the external source.
+\item
+  \textbf{{[}PR3{]} Critical event latency:} Under normal conditions deliver critical race-control events such as red flags and safety cars to subscribers within one second of receipt.
+\item
+  \textbf{{[}PR4{]} Historical query response:} Return first results within three seconds for regular race, driver or lap queries, excluding complex bulk telemetry analysis.
+\item
+  \textbf{{[}PR5{]} Historical retention:} Retain detailed historical data for at least five years and keep it retrievable.
+\item
+  \textbf{{[}PR6{]} Peak load and loss prevention:} Avoid uncontrolled loss of received race data during workload spikes; buffer or queue temporarily instead of silently dropping expected data.
+\item
+  \textbf{{[}PR7{]} Availability and fault isolation:} Core live distribution services shall achieve at least 99.9\% availability during active F1 sessions; a single consumer's disconnection or failure shall not affect others.
+\item
+  \textbf{{[}PR8{]} Scalability and evolution:} Support tenfold initial concurrency (100,000 users and 1,000 external systems) without core redesign, and integrate new sources, analytics and motorsports beyond F1.
+\end{itemize}
+
+
+\subsection{Design Constraints}
+\label{design-constraints}
+
+\subsubsection{Standards Compliance}
+
+Follow privacy rules for data minimization and personal
+data deletion, using standard HTTP/HTTPS, JSON and
+WebSocket protocols.
+
+\begin{itemize}
+
+    \item \textbf{[DC1]} RacePulse shall comply with
+    applicable data protection and privacy laws,
+    including GDPR where applicable.
+
+    \item \textbf{[DC2]} RacePulse shall follow OpenF1
+    interface specifications and data formats.
+
+    \item \textbf{[DC3]} Communication with consumers
+    shall use documented standardized protocols.
+
+    \item \textbf{[DC4]} RacePulse shall comply with
+    applicable external provider terms and licenses.
+
+\end{itemize}
+
+\subsubsection{Hardware Limitations}
+
+\begin{itemize}
+
+    \item \textbf{[DC5]} No specific hardware
+    configuration is mandated. The design shall account
+    for computing, storage and networking resources
+    required by high-frequency data, concurrent consumers
+    and persistence; select resources according to
+    expected workloads and performance requirements.
+
+\end{itemize}
+
+\subsubsection{Other Constraints}
+
+\begin{itemize}
+
+    \item \textbf{[DC6] External Data Source Constraint}
+
+    Use OpenF1 as the external F1 data provider and
+    accommodate its formats, access mechanisms and
+    update rates.
+
+    \item \textbf{[DC7] External Data Access Constraint}
+
+    Account for OpenF1 access conditions, including
+    free historical access and paid live access.
+
+    \item \textbf{[DC8] Distributed Architecture Constraint}
+
+    Design RacePulse as a distributed platform
+    acquiring, storing and distributing race information
+    to different consumer types.
+
+    \item \textbf{[DC9] Interface Constraint}
+
+    Both GUI and API are system components. Support
+    both interaction mechanisms without requiring every
+    information type on both interfaces.
+
+    \item \textbf{[DC10] Data Persistence Constraint}
+
+    Include persistent storage so all acquired race
+    data is available for retrieval and analysis.
+
+    \item \textbf{[DC11] Consumer Isolation Constraint}
+
+    A single consumer failure shall not affect live
+    service availability for others.
+
+    \item \textbf{[DC12] Extensibility Constraint}
+
+    Avoid unnecessary dependencies on specific
+    providers, client applications and F1-specific
+    assumptions to integrate new sources, consumers,
+    devices and motorsports.
+
+    \item \textbf{[DC13] Architectural Scalability Constraint}
+
+    Support tenfold initial concurrent consumer growth
+    without fundamental redesign.
+
+\end{itemize}
+
+
+\subsection{Software System Attributes}\label{software-system-attributes}
+
+\begin{itemize}
+\item
+  \textbf{Reliability and Availability} Achieve at least 99.9\% live availability during races; isolate consumer failures, buffer peaks and deliver in order without silent loss, and retain history for at least five years.
+\item
+  \textbf{Security, Maintainability and Portability} Protect credentials, tokens and sensitive data in transit and storage; decouple acquisition, cleaning, filtering and query modules to support tenfold growth, new sources, analytics and motorsports.
+\end{itemize}
