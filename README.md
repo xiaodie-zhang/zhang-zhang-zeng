@@ -1,64 +1,69 @@
 # RacePulse
 
-基于 [OpenF1](https://openf1.org) 的 F1 赛车实时数据平台原型，实现 **采集 → 持久化 → 订阅 → 实时分发 → 历史查询/回放** 的完整链路，同时服务两类异构消费者：赛车爱好者（GUI）与第三方开发者（API）。
+A real-time Formula 1 racing data platform prototype based on [OpenF1](https://openf1.org), implementing a complete pipeline of **Data Acquisition → Persistence → Subscription → Real-Time Distribution → Historical Query and Replay**, while serving two types of heterogeneous consumers: racing enthusiasts (GUI) and third-party developers (API).
 
-## 核心能力
+## Core Features
 
-- **数据采集**：从 OpenF1 拉取遥测（Speed/Throttle/Brake/Gear/RPM）、赛道位置、圈速与分段、排名、进站、天气、赛事控制事件（红旗/安全车），归一化后全部持久化。
-- **按需订阅**：GUI 用户与 API 开发者各自创建订阅规则（按数据类型 / 比赛 / 车手），服务端按订阅过滤，只推送命中的数据子集（R7 的核心）。
-- **实时分发**：WebSocket + 进程内 pub/sub 总线，回放引擎把历史比赛按时间节奏重放成"正在进行的比赛"。
-- **历史查询与回放**：圈速对比、单圈遥测分析、天气时间线、赛事事件。
-- **开发者 API**：REST + WebSocket，API Key 鉴权（SHA-256 哈希存储）。
-- **账户与角色**：普通用户（GUI）与开发者（API Key）两种角色、不同权限；支持个人资料管理、修改密码、注销账号（级联删除订阅与 Key）。
+- **Data Acquisition**: Retrieves telemetry (Speed/Throttle/Brake/Gear/RPM), track positions, lap and sector timing, standings, pit stops, weather conditions, and race-control events (red flags/safety cars) from OpenF1. All acquired data is normalized and persistently stored.
+- **On-Demand Subscriptions**: GUI users and API developers can create their own subscription rules based on data types, racing sessions, and drivers. The server filters incoming data according to subscriptions and delivers only matching data subsets (the core of R7).
+- **Real-Time Distribution**: Uses WebSocket and an in-process pub/sub message bus. The replay engine reproduces historical racing sessions according to their original timing to simulate an ongoing race.
+- **Historical Query and Replay**: Supports lap time comparisons, single-lap telemetry analysis, weather timelines, and race-control events.
+- **Developer API**: Provides REST and WebSocket interfaces with API Key authentication (stored as SHA-256 hashes).
+- **Account and Role Management**: Supports two roles with different permissions: racing enthusiasts (GUI) and developers (API Key). Provides profile management, password modification, and account deletion with cascading deletion of subscriptions and API keys.
 
-## 目录结构
+## Directory Structure
 
 ```
-server/   Node.js + TypeScript（Fastify）后端
-web/      React + Vite + Recharts 前端
-docs/     architecture.md（架构文档）、demo-script.md（答辩演示脚本）
+server/   Node.js + TypeScript (Fastify) backend
+web/      React + Vite + Recharts frontend
+docs/     architecture.md (architecture documentation)
+          demo-script.md (project demonstration script)
 ```
 
-## 快速开始
+## Quick Start
 
-要求 Node.js ≥ 22（使用内置 `node:sqlite`，无需外部数据库）。
+Requires Node.js >= 22 (uses the built-in `node:sqlite` module, with no external database required).
 
-### 方式一：单进程部署（推荐，答辩/演示用）
+### Option 1: Single-Process Deployment
 
 ```bash
 npm install
-npm run seed -- --year 2024 --country Monaco --type Race --drivers 6   # 回填数据（已回填可跳过）
-npm run deploy        # = build 前端 + 启动后端，后端同时托管页面与 API
+npm run seed -- --year 2024 --country Monaco --type Race --drivers 6   # Populate historical data (skip if already populated)
+npm run deploy        # Build the frontend and start the backend, which serves both the web application and APIs
 ```
 
-打开 **http://localhost:4000**：游客可直接浏览历史数据（圈速、遥测、赛道图、天气、事件）；注册登录后可观看实时回放、创建订阅、使用开发者 API。一个进程、一个地址，前端页面与 `/api`、`/ws` 都由后端提供。
+Open **http://localhost:4000**.
 
-### 方式二：前后端分离开发（热更新）
+Guests can directly browse historical data, including lap times, telemetry, circuit maps, weather conditions, and race-control events.
+
+After registration and login, consumers can access real-time race replay, create subscriptions, and use developer APIs according to their roles.
+
+The entire application runs in a single process at a single address. The frontend pages, `/api`, and `/ws` are all served by the backend.
+
+### Option 2: Separate Frontend and Backend Development (Hot Reload)
 
 ```bash
 npm install
-npm run dev:server     # 后端 :4000
-npm run dev:web        # 前端 :5173（已代理 /api 与 /ws 到后端）
+npm run dev:server     # Backend: port 4000
+npm run dev:web        # Frontend: port 5173 (proxies /api and /ws to the backend)
 ```
 
-打开 http://localhost:5173 。
+Open http://localhost:5173.
 
-## 常用命令
+## Common Commands
 
-| 命令 | 说明 |
+| Command | Description |
 |---|---|
-| `npm test` | 后端单元测试（Vitest） |
-| `npm run seed -- ...` | 从 OpenF1 回填数据 |
-| `npm run replay` | 命令行回放（可选，演示用） |
-| `npm run dev:server` / `dev:web` | 启动后端 / 前端 |
+| `npm test` | Run backend unit tests (Vitest) |
+| `npm run seed -- ...` | Populate historical data from OpenF1 |
+| `npm run replay` | Run command-line replay (optional, for demonstrations) |
+| `npm run dev:server` / `npm run dev:web` | Start the backend / frontend development server |
 
-> 回填数据缓存在 `server/data/cache/`，重复回填同一 session 会命中缓存，不会重复请求 OpenF1。
+> Historical data retrieved during the seeding process is cached in `server/data/cache/`. Repeatedly seeding the same session uses the cached data instead of sending additional requests to OpenF1.
 
-## 技术栈
+## Technology Stack
 
-- **后端**：Node.js + TypeScript + Fastify + WebSocket + `node:sqlite`（内置，零外部数据库依赖）
-- **前端**：React + Vite + Recharts
-- **认证**：JWT（GUI）+ API Key（第三方，SHA-256 哈希）
-- **实时**：WebSocket + 进程内 pub/sub 总线（可换 Redis/NATS，见架构文档）
-
-详细设计见 [docs/architecture.md](docs/architecture.md)，答辩演示步骤见 [docs/demo-script.md](docs/demo-script.md)。
+- **Backend**: Node.js + TypeScript + Fastify + WebSocket + `node:sqlite` (built-in, with no external database dependencies).
+- **Frontend**: React + Vite + Recharts.
+- **Authentication**: JWT for GUI users and API Keys for third-party developers (SHA-256 hashing).
+- **Real-Time Communication**: WebSocket + in-process pub/sub message bus (replaceable with Redis or NATS; see the architecture documentation).
