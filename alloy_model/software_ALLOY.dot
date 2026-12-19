@@ -1,0 +1,20 @@
+digraph "graph" {
+graph [fontsize=12]
+node [fontsize=12]
+edge [fontsize=12]
+rankdir=TB;
+"N8" -> "N7" [uuid = "<Subscription0, FilterRule1>", color = "#a65628", fontcolor = "#a65628", style = "solid", label = "filter", dir = "forward", weight = "1"]
+"N6" -> "N5" [uuid = "<Subscription1, FilterRule0>", color = "#a65628", fontcolor = "#a65628", style = "solid", label = "filter", dir = "forward", weight = "1"]
+"N8" -> "N4" [uuid = "<Subscription0, Consumer1>", color = "#4daf4a", fontcolor = "#4daf4a", style = "solid", label = "owner", dir = "forward", weight = "1"]
+"N6" -> "N3" [uuid = "<Subscription1, Consumer0>", color = "#4daf4a", fontcolor = "#4daf4a", style = "solid", label = "owner", dir = "forward", weight = "1"]
+"N2" -> "N1" [uuid = "<HistoricalRecord, DataPacket1>", color = "#377eb8", fontcolor = "#377eb8", style = "solid", label = "packet", dir = "forward", weight = "1"]
+"N0" [uuid="DataPacket0", label="DataPacket0\n(IngestedPacket)\ndtype: RaceControlEvent\nisCritical: 1", color="#ffd700", fontcolor = "#000000", shape = "box", style = "filled, dashed"]
+"N1" [uuid="DataPacket1", label="DataPacket1\n(IngestedPacket)\ndtype: Telemetry\nisCritical: 0", color="#ffd700", fontcolor = "#000000", shape = "box", style = "filled, dashed"]
+"N2" [uuid="HistoricalRecord", label="HistoricalRecord\n(Stored)", color="#31cf31", fontcolor = "#000000", shape = "hexagon", style = "filled, dashed"]
+"N3" [uuid="Consumer0", label="Consumer0\n(DeletedConsumer)\nrole: DeveloperRole", color="#d6d6d6", fontcolor = "#000000", shape = "diamond", style = "filled, dashed"]
+"N4" [uuid="Consumer1", label="Consumer1\n(RegisteredConsumer)\nrole: EnthusiastRole", color="#de7194", fontcolor = "#000000", shape = "diamond", style = "filled, dashed"]
+"N5" [uuid="FilterRule0", label="FilterRule0\n(VisibleFilter)\ndataTypes: RaceControlEvent, Telemetry, Weather", color="#31cf31", fontcolor = "#000000", shape = "ellipse", style = "filled, dashed"]
+"N6" [uuid="Subscription1", label="Subscription1\n(CreatedSubscription)\nstatus: Cancelled", color="#6396ef", fontcolor = "#000000", shape = "box", style = "filled, dashed"]
+"N7" [uuid="FilterRule1", label="FilterRule1\n(VisibleFilter)\ndataTypes: Location, RaceControlEvent, Standing, Telemetry", color="#31cf31", fontcolor = "#000000", shape = "ellipse", style = "filled, dashed"]
+"N8" [uuid="Subscription0", label="Subscription0\n(CreatedSubscription)\nstatus: Active", color="#6396ef", fontcolor = "#000000", shape = "box", style = "filled, dashed"]
+}
